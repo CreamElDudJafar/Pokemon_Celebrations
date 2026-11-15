@@ -57,6 +57,7 @@ SubstituteEffect_:
 	ld hl, PlayCurrentMoveAnimation
 	ld b, BANK(PlayCurrentMoveAnimation)
 	jr z, .animationEnabled
+	callfar MarkCurrentMoveSeenInMovedex ; log Substitute when animations are disabled
 	ld hl, AnimationSubstitute
 	ld b, BANK(AnimationSubstitute)
 .animationEnabled

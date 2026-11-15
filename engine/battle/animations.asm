@@ -2842,8 +2842,21 @@ PlayApplyingAttackSound:
 	jp PlaySound
 
 
+; for moves that skip MoveAnimation entirely when battle animations are turned off (transform, substitute)
+MarkCurrentMoveSeenInMovedex::
+	ldh a, [hWhoseTurn]
+	and a
+	ld a, [wPlayerMoveNum]
+	jr z, .gotMove
+	ld a, [wEnemyMoveNum]
+.gotMove
+	ld [wAnimationID], a
+	; fall through
 ;;;;;;;;;; PureRGBnote: ADDED: code for setting moves as seen for the movedex
 SetMoveDexSeen:
+	; Always clear the one-shot recording flag, including for non-move animations.
+	ld hl, wBattleFunctionalFlags
+	res 0, [hl]
 	ld a, [wAnimationID]
 	and a
 	ret z ; NO_MOVE doesn't count
@@ -2853,8 +2866,5 @@ SetMoveDexSeen:
 	ld c, a
 	ld b, FLAG_SET
 	ld hl, wMovedexSeen
-	predef FlagActionPredef ; mark this move as seen in the movedex
-	ld hl, wBattleFunctionalFlags
-	res 0, [hl]
-	ret
+	predef_jump FlagActionPredef ; mark this move as seen in the movedex (bank-safe)
 ;;;;;;;;;;;

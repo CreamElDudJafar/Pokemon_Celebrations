@@ -34,6 +34,7 @@ TransformEffect_:
 	ld hl, PlayCurrentMoveAnimation
 	ld b, BANK(PlayCurrentMoveAnimation)
 	jr nc, .gotAnimToPlay
+	callfar MarkCurrentMoveSeenInMovedex ; log Transform when animations are disabled
 	ld hl, AnimationTransformMon
 	ld b, BANK(AnimationTransformMon)
 .gotAnimToPlay
