@@ -165,6 +165,8 @@ UpdateNPCSprite:
 	jp z, UpdateSpriteMovementDelay  ; [x#SPRITESTATEDATA1_MOVEMENTSTATUS] == 2
 	cp $3
 	jp z, UpdateSpriteInWalkingAnimation  ; [x#SPRITESTATEDATA1_MOVEMENTSTATUS] == 3
+	cp MOVEMENTSTATUS_POS
+	jp z, UpdateSpriteScreenPosition
 	ld a, [wWalkCounter]
 	and a
 	ret nz           ; don't do anything yet if player is currently moving
@@ -201,6 +203,8 @@ UpdateNPCSprite:
 	ld [wUnusedCD3A], a
 	ret
 .next
+	call FastNPCMovement
+	ret c
 	cp WALK
 	jr nz, .determineDirection
 ; current NPC movement data is WALK ($fe). this seems buggy
@@ -319,7 +323,7 @@ TryWalking:
 	jp UpdateSpriteImage
 
 ; update the walking animation parameters for a sprite that is currently walking
-UpdateSpriteInWalkingAnimation:
+UpdateSpriteInWalkingAnimation::
 	ldh a, [hCurrentSpriteOffset]
 	add $7
 	ld l, a
@@ -577,7 +581,7 @@ CheckSpriteAvailability:
 .done
 	ret
 
-UpdateSpriteImage:
+UpdateSpriteImage::
 	ld h, HIGH(wSpriteStateData1)
 	ldh a, [hCurrentSpriteOffset]
 	add $8
