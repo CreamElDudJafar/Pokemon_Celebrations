@@ -250,17 +250,21 @@ ItemUseBall:
 	ldh [hMultiplier], a
 	call Multiply
 
-; Determine BallFactor. It's 8 for Great Balls and 12 for the others.
+; Determine BallFactor.
 	ld a, [wcf91]
 	cp GREAT_BALL
-	ld a, 12
+	jr z, .greatBallFactor
 	cp ULTRA_BALL
-	ld a, 4
+	jr z, .boostedBallFactor
 	cp SAFARI_BALL
-	ld a, 4
-	jr nz, .skip1
+	jr z, .boostedBallFactor
+	ld a, 12
+	jr .skip1
+.greatBallFactor
 	ld a, 8
-
+	jr .skip1
+.boostedBallFactor
+	ld a, 6
 .skip1
 ; Note that the results of all division operations are floored.
 
